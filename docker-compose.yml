@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:14
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5433"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+      JWT_SECRET: super_secret_change_me
+      JWT_EXPIRES_IN: 15m
+      RESET_TOKEN_TTL_SEC: 900
+      APP_PORT: 3000
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+
+volumes:
+  db_data:
